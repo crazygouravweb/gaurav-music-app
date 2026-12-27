@@ -44,48 +44,52 @@ public class NotifJobService extends JobService {
         }
     }
 
+    private static final Object NOTIF_LOCK = new Object();
+
     public static void fetchAndNotify(Context ctx) {
-        HttpURLConnection conn = null;
-        try {
-            SharedPreferences prefs = ctx.getSharedPreferences("gourav_music_prefs", Context.MODE_PRIVATE);
-            int lastId = prefs.getInt("last_notif_id", 0);
-            URL url = new URL(NOTIF_API + lastId);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(8000);
-            conn.setRequestMethod("GET");
-            if (conn.getResponseCode() != 200) return;
+        synchronized (NOTIF_LOCK) {
+            HttpURLConnection conn = null;
+            try {
+                SharedPreferences prefs = ctx.getSharedPreferences("gourav_music_prefs", Context.MODE_PRIVATE);
+                int lastId = prefs.getInt("last_notif_id", 0);
+                URL url = new URL(NOTIF_API + lastId);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(8000);
+                conn.setRequestMethod("GET");
+                if (conn.getResponseCode() != 200) return;
 
-            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = br.readLine()) != null) sb.append(line);
-            br.close();
-
-            JSONObject obj = new JSONObject(sb.toString());
-            JSONArray items = obj.optJSONArray("items");
-            if (items == null || items.length() == 0) return;
-
-            int maxId = lastId;
-            boolean firstSeed = (lastId == 0 && !prefs.contains("notif_seeded"));
-            for (int i = 0; i < items.length(); i++) {
-                JSONObject n = items.getJSONObject(i);
-                int nid = n.optInt("id", 0);
-                if (nid > maxId) maxId = nid;
-                if (!firstSeed && nid > lastId) {
-                    MusicService.showAdminAlert(
-                            ctx,
-                            nid,
-                            n.optString("title"),
-                            n.optString("message"),
-                            n.optString("songQuery")
-                    );
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
                 }
+
+                JSONObject obj = new JSONObject(sb.toString());
+                JSONArray items = obj.optJSONArray("items");
+                if (items == null || items.length() == 0) return;
+
+                int maxId = lastId;
+                boolean firstSeed = (lastId == 0 && !prefs.contains("notif_seeded"));
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject n = items.getJSONObject(i);
+                    int nid = n.optInt("id", 0);
+                    if (nid > maxId) maxId = nid;
+                    if (!firstSeed && nid > lastId) {
+                        MusicService.showAdminAlert(
+                                ctx,
+                                nid,
+                                n.optString("title"),
+                                n.optString("message"),
+                                n.optString("songQuery")
+                        );
+                    }
+                }
+                prefs.edit().putInt("last_notif_id", maxId).putBoolean("notif_seeded", true).apply();
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
             }
-            prefs.edit().putInt("last_notif_id", maxId).putBoolean("notif_seeded", true).apply();
-        } catch (Exception ignored) {
-        } finally {
-            if (conn != null) conn.disconnect();
         }
     }
 

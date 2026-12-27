@@ -458,7 +458,7 @@ public class MainActivity extends Activity {
             if (artUrl != null && !artUrl.isEmpty()) {
                 svc.putExtra(MusicService.EXTRA_ART_URL, artUrl);
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (playing && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 startForegroundService(svc);
             } else {
                 startService(svc);

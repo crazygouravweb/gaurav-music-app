@@ -58,7 +58,6 @@ public class MusicService extends Service {
         super.onCreate();
         createChannels();
         initMediaSession();
-        acquireLocks();
         NotifJobService.schedule(this);
         startNotificationPoller();
     }
@@ -226,9 +225,10 @@ public class MusicService extends Service {
                 conn.setDoInput(true);
                 conn.connect();
                 if (conn.getResponseCode() != 200) return;
-                InputStream is = conn.getInputStream();
-                Bitmap bmp = BitmapFactory.decodeStream(is);
-                is.close();
+                Bitmap bmp;
+                try (InputStream is = conn.getInputStream()) {
+                    bmp = BitmapFactory.decodeStream(is);
+                }
                 if (bmp != null && artUrl.equals(curArtUrl)) {
                     curArtBitmap = bmp;
                     new Handler(Looper.getMainLooper()).post(this::refreshNotification);
@@ -299,8 +299,12 @@ public class MusicService extends Service {
         } else {
             startForeground(NOTIF_ID, notif);
         }
-        if (curPlaying) acquireLocks();
-        return START_STICKY;
+        if (curPlaying) {
+            acquireLocks();
+        } else {
+            releaseLocks();
+        }
+        return curPlaying ? START_STICKY : START_NOT_STICKY;
     }
 
     private void refreshNotification() {
@@ -379,7 +383,11 @@ public class MusicService extends Service {
             mediaSession = null;
         }
         releaseLocks();
-        stopForeground(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        } else {
+            stopForeground(true);
+        }
         super.onDestroy();
     }
 
