@@ -6,6 +6,7 @@
 <title>Gourav Music — Liquid Glass Music &amp; Podcast App</title>
 <meta name="description" content="Open-source Liquid Glass music & podcast streaming app for Android & Web with real 8D spatial audio, Audio Lab & Signal Path, live synced lyrics, Recognize Music, and cross-device sync." />
 <meta name="theme-color" content="#060505" />
+<link rel="canonical" href="https://crazygouravweb.github.io/gourav-music-app/" />
 <link rel="icon" type="image/png" href="icons/gourav_brand_512.png" />
 <link rel="apple-touch-icon" href="icons/gourav_brand_512.png" />
 <meta property="og:type" content="website" />
@@ -164,6 +165,15 @@ footer a:hover{color:var(--acc)}
 .lb{position:fixed;inset:0;z-index:100;background:rgba(5,3,4,.92);backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .lb.open{display:flex}
 .lb img{max-width:94vw;max-height:90vh;border-radius:16px;border:1px solid var(--rim);box-shadow:0 30px 90px rgba(0,0,0,.85)}
+.lb-close{position:fixed;top:18px;right:18px;width:44px;height:44px;border-radius:999px;border:1px solid var(--rim);background:rgba(18,10,12,.85);color:var(--cream);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.lb-close:hover,.lb-close:focus-visible{border-color:var(--cream);outline:none}
+[data-zoom]:focus-visible,.tdot:focus-visible,.btn:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .orb,.hero-logo,.sig-arr{animation:none !important}
+  *{transition-duration:.01ms !important}
+}
 
 @media (max-width:920px){
   .nlinks{display:none}
@@ -190,7 +200,7 @@ footer a:hover{color:var(--acc)}
 <div class="nav-wrap">
   <header class="nav">
     <a href="#" class="brand"><img src="icons/gourav_brand_512.png" alt="Gourav Music"/><span>Gourav <b>Music</b></span></a>
-    <nav class="nlinks">
+    <nav class="nlinks" aria-label="Primary">
       <a href="#features">Features</a>
       <a href="#lab">Audio Lab</a>
       <a href="#screenshots">Screenshots</a>
@@ -218,17 +228,17 @@ footer a:hover{color:var(--acc)}
     </div>
     <div class="themes" aria-label="Accent Theme Switcher">
       <span>Live Theme:</span>
-      <button class="tdot on" data-th="crimson"><i style="background:#d90b0b"></i>Crimson</button>
-      <button class="tdot" data-th="violet"><i style="background:#9b5cff"></i>Violet</button>
-      <button class="tdot" data-th="cyan"><i style="background:#00c8ff"></i>Ocean</button>
-      <button class="tdot" data-th="emerald"><i style="background:#10e58b"></i>Emerald</button>
-      <button class="tdot" data-th="amber"><i style="background:#ffb020"></i>Amber</button>
+      <button type="button" class="tdot on" data-th="crimson" aria-pressed="true"><i style="background:#d90b0b"></i>Crimson</button>
+      <button type="button" class="tdot" data-th="violet" aria-pressed="false"><i style="background:#9b5cff"></i>Violet</button>
+      <button type="button" class="tdot" data-th="cyan" aria-pressed="false"><i style="background:#00c8ff"></i>Ocean</button>
+      <button type="button" class="tdot" data-th="emerald" aria-pressed="false"><i style="background:#10e58b"></i>Emerald</button>
+      <button type="button" class="tdot" data-th="amber" aria-pressed="false"><i style="background:#ffb020"></i>Amber</button>
     </div>
 
     <div class="hero-stage">
-      <img class="hero-desk" src="screenshots/home_desktop_search.png" alt="Gourav Music Desktop Home & Live Search" data-zoom/>
-      <div class="hero-phone" data-zoom="screenshots/home_mobile.png">
-        <img src="screenshots/home_mobile.png" alt="Gourav Music Mobile Liquid Glass Home"/>
+      <img class="hero-desk" src="screenshots/home_desktop_search.webp" width="1280" height="720" alt="Gourav Music Desktop Home & Live Search" data-zoom role="button" tabindex="0"/>
+      <div class="hero-phone" data-zoom="screenshots/home_mobile.webp" role="button" tabindex="0" aria-label="Preview mobile home screenshot">
+        <img src="screenshots/home_mobile.webp" width="390" height="844" alt="Gourav Music Mobile Liquid Glass Home"/>
       </div>
     </div>
   </section>
@@ -238,7 +248,7 @@ footer a:hover{color:var(--acc)}
     <div class="stat"><b>8D HRTF</b><span>Spatial Orbit Audio</span></div>
     <div class="stat"><b>6-Node</b><span>Live Signal Path</span></div>
     <div class="stat"><b>5 Themes</b><span>Liquid Glass Accents</span></div>
-    <div class="stat"><b>440 KB</b><span>Native Android APK</span></div>
+    <div class="stat"><b>449 KB</b><span>Native Android APK</span></div>
     <div class="stat"><b>MIT</b><span>Open Source License</span></div>
   </div>
 
@@ -294,15 +304,15 @@ footer a:hover{color:var(--acc)}
       <p>Tap any screenshot to view full resolution.</p>
     </div>
     <div class="sg-desk">
-      <figure class="shot" data-zoom="screenshots/home_desktop_search.png"><img src="screenshots/home_desktop_search.png" alt="Home & Live Search" loading="lazy"/><figcaption>Home &amp; Spotify-Style Search <span>Desktop · 1280×720</span></figcaption></figure>
-      <figure class="shot" data-zoom="screenshots/audio_lab_desktop.png"><img src="screenshots/audio_lab_desktop.png" alt="Audio Lab & Signal Path" loading="lazy"/><figcaption>Audio Lab &amp; 6-Node Signal Path <span>Studio DSP</span></figcaption></figure>
-      <figure class="shot" data-zoom="screenshots/podcasts_desktop.png"><img src="screenshots/podcasts_desktop.png" alt="Podcasts Hub" loading="lazy"/><figcaption>Podcasts Hub <span>Shows &amp; Categories</span></figcaption></figure>
-      <figure class="shot" data-zoom="screenshots/recognize_music.png"><img src="screenshots/recognize_music.png" alt="Recognize Music" loading="lazy"/><figcaption>Recognize Music Radar <span>Voice &amp; Lyrics Match</span></figcaption></figure>
+      <figure class="shot" data-zoom="screenshots/home_desktop_search.webp" role="button" tabindex="0" aria-label="Preview Home and Live Search screenshot"><img src="screenshots/home_desktop_search.webp" width="1280" height="720" alt="Home & Live Search" loading="lazy"/><figcaption>Home &amp; Spotify-Style Search <span>Desktop · 1280×720</span></figcaption></figure>
+      <figure class="shot" data-zoom="screenshots/audio_lab_desktop.webp" role="button" tabindex="0" aria-label="Preview Audio Lab and Signal Path screenshot"><img src="screenshots/audio_lab_desktop.webp" width="1280" height="720" alt="Audio Lab & Signal Path" loading="lazy"/><figcaption>Audio Lab &amp; 6-Node Signal Path <span>Studio DSP</span></figcaption></figure>
+      <figure class="shot" data-zoom="screenshots/podcasts_desktop.webp" role="button" tabindex="0" aria-label="Preview Podcasts Hub screenshot"><img src="screenshots/podcasts_desktop.webp" width="1280" height="720" alt="Podcasts Hub" loading="lazy"/><figcaption>Podcasts Hub <span>Shows &amp; Categories</span></figcaption></figure>
+      <figure class="shot" data-zoom="screenshots/recognize_music.webp" role="button" tabindex="0" aria-label="Preview Recognize Music screenshot"><img src="screenshots/recognize_music.webp" width="1280" height="720" alt="Recognize Music" loading="lazy"/><figcaption>Recognize Music Radar <span>Voice &amp; Lyrics Match</span></figcaption></figure>
     </div>
     <div class="sg-mob">
-      <div class="mshot" data-zoom="screenshots/home_mobile.png"><img src="screenshots/home_mobile.png" alt="Mobile Home" loading="lazy"/><p>Liquid Glass Home</p></div>
-      <div class="mshot" data-zoom="screenshots/now_playing_mobile.png"><img src="screenshots/now_playing_mobile.png" alt="Now Playing Stage" loading="lazy"/><p>Now Playing &amp; Visualizer</p></div>
-      <div class="mshot" data-zoom="screenshots/song_options_sheet.png"><img src="screenshots/song_options_sheet.png" alt="Song Options Sheet" loading="lazy"/><p>Native Bottom Sheet</p></div>
+      <div class="mshot" data-zoom="screenshots/home_mobile.webp" role="button" tabindex="0" aria-label="Preview Mobile Home screenshot"><img src="screenshots/home_mobile.webp" width="390" height="844" alt="Mobile Home" loading="lazy"/><p>Liquid Glass Home</p></div>
+      <div class="mshot" data-zoom="screenshots/now_playing_mobile.webp" role="button" tabindex="0" aria-label="Preview Now Playing Stage screenshot"><img src="screenshots/now_playing_mobile.webp" width="390" height="844" alt="Now Playing Stage" loading="lazy"/><p>Now Playing &amp; Visualizer</p></div>
+      <div class="mshot" data-zoom="screenshots/song_options_sheet.webp" role="button" tabindex="0" aria-label="Preview Song Options Sheet screenshot"><img src="screenshots/song_options_sheet.webp" width="390" height="844" alt="Song Options Sheet" loading="lazy"/><p>Native Bottom Sheet</p></div>
     </div>
   </section>
 
@@ -315,7 +325,7 @@ footer a:hover{color:var(--acc)}
     </div>
     <div class="dl-grid">
       <div class="dl-card featured">
-        <span class="badge">v12.0.0 Latest · 440 KB</span>
+        <span class="badge">v12.0.0 Latest · 449 KB</span>
         <h3>Android APK</h3>
         <p>Full native experience with background &amp; screen-off playback, MediaStyle notification controls, Floating Lyrics overlay, haptics, hardware EQ, and Smart Back stack.</p>
         <div class="sha">SHA-256: a45f332bd14c134f99c319f7c12607b8b5dc24684e13f139ff2f05945e6f003f</div>
@@ -365,35 +375,62 @@ footer a:hover{color:var(--acc)}
   </div>
 </footer>
 
-<div class="lb" id="lb"><img id="lbImg" src="" alt="Screenshot preview"/></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+  <button type="button" class="lb-close" id="lbClose" aria-label="Close preview">&times;</button>
+  <img id="lbImg" src="" alt="Screenshot preview"/>
+</div>
 
 <script>
 const THEMES={
-  crimson:{acc:"#d90b0b",acc2:"#9e0303",glow:"rgba(217,11,11,.42)",o1:"#e01010",o2:"#8e1f09",o3:"#4e0826"},
-  violet:{acc:"#9b5cff",acc2:"#5a22c9",glow:"rgba(155,92,255,.42)",o1:"#8b3dff",o2:"#3a1180",o3:"#5e0c5c"},
-  cyan:{acc:"#00c8ff",acc2:"#0072a8",glow:"rgba(0,200,255,.38)",o1:"#00aaff",o2:"#053b6e",o3:"#09545c"},
-  emerald:{acc:"#10e58b",acc2:"#088a52",glow:"rgba(16,229,139,.38)",o1:"#0ccf78",o2:"#074e38",o3:"#0e3c4a"},
-  amber:{acc:"#ffb020",acc2:"#b86400",glow:"rgba(255,176,32,.38)",o1:"#f59e0b",o2:"#7c2d08",o3:"#4a1c08"}
+  crimson:{acc:"#d90b0b",acc2:"#9e0303",glow:"rgba(217,11,11,.42)",o1:"#e01010",o2:"#8e1f09",o3:"#4e0826",meta:"#060505"},
+  violet:{acc:"#9b5cff",acc2:"#5a22c9",glow:"rgba(155,92,255,.42)",o1:"#8b3dff",o2:"#3a1180",o3:"#5e0c5c",meta:"#0d0618"},
+  cyan:{acc:"#00c8ff",acc2:"#0072a8",glow:"rgba(0,200,255,.38)",o1:"#00aaff",o2:"#053b6e",o3:"#09545c",meta:"#041019"},
+  emerald:{acc:"#10e58b",acc2:"#088a52",glow:"rgba(16,229,139,.38)",o1:"#0ccf78",o2:"#074e38",o3:"#0e3c4a",meta:"#04130d"},
+  amber:{acc:"#ffb020",acc2:"#b86400",glow:"rgba(255,176,32,.38)",o1:"#f59e0b",o2:"#7c2d08",o3:"#4a1c08",meta:"#120903"}
 };
+const themeColorMeta=document.querySelector('meta[name="theme-color"]');
+function applyTheme(name,persist){
+  const t=THEMES[name];if(!t)return;
+  const s=document.documentElement.style;
+  s.setProperty("--acc",t.acc);s.setProperty("--acc2",t.acc2);s.setProperty("--acc-glow",t.glow);
+  s.setProperty("--orb1",t.o1);s.setProperty("--orb2",t.o2);s.setProperty("--orb3",t.o3);
+  if(themeColorMeta)themeColorMeta.setAttribute("content",t.meta);
+  document.querySelectorAll(".tdot").forEach(x=>{
+    const on=x.dataset.th===name;
+    x.classList.toggle("on",on);
+    x.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if(persist){try{localStorage.setItem("gm_theme",name)}catch(_){}}
+}
+try{const saved=localStorage.getItem("gm_theme");if(saved&&THEMES[saved])applyTheme(saved,false);}catch(_){}
 document.querySelectorAll(".tdot").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    const t=THEMES[btn.dataset.th];if(!t)return;
-    const s=document.documentElement.style;
-    s.setProperty("--acc",t.acc);s.setProperty("--acc2",t.acc2);s.setProperty("--acc-glow",t.glow);
-    s.setProperty("--orb1",t.o1);s.setProperty("--orb2",t.o2);s.setProperty("--orb3",t.o3);
-    document.querySelectorAll(".tdot").forEach(x=>x.classList.toggle("on",x===btn));
-  });
+  btn.addEventListener("click",()=>applyTheme(btn.dataset.th,true));
 });
-const lb=document.getElementById("lb"),lbImg=document.getElementById("lbImg");
+const lb=document.getElementById("lb"),lbImg=document.getElementById("lbImg"),lbClose=document.getElementById("lbClose");
+let lastFocus=null;
+function openLightbox(el){
+  const src=el.dataset.zoom||el.getAttribute("src")||el.querySelector("img")?.getAttribute("src");
+  if(!src)return;
+  lastFocus=document.activeElement;
+  lbImg.src=src;
+  lbImg.alt=el.getAttribute("alt")||el.querySelector("img")?.getAttribute("alt")||"Screenshot preview";
+  lb.classList.add("open");
+  lbClose.focus();
+}
+function closeLightbox(){
+  if(!lb.classList.contains("open"))return;
+  lb.classList.remove("open");
+  if(lastFocus&&typeof lastFocus.focus==="function")lastFocus.focus();
+}
 document.querySelectorAll("[data-zoom]").forEach(el=>{
-  el.addEventListener("click",()=>{
-    const src=el.dataset.zoom||el.getAttribute("src")||el.querySelector("img")?.getAttribute("src");
-    if(!src)return;
-    lbImg.src=src;lb.classList.add("open");
+  el.addEventListener("click",()=>openLightbox(el));
+  el.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();openLightbox(el);}
   });
 });
-lb.addEventListener("click",()=>lb.classList.remove("open"));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")lb.classList.remove("open")});
+lbClose.addEventListener("click",e=>{e.stopPropagation();closeLightbox();});
+lb.addEventListener("click",e=>{if(e.target===lb)closeLightbox();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox();});
 </script>
 </body>
 </html>
