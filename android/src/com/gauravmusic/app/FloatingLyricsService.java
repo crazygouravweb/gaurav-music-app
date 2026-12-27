@@ -2,6 +2,7 @@ package com.gauravmusic.app;
 
 import android.app.Service;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
@@ -158,7 +159,7 @@ public class FloatingLyricsService extends Service {
         ctrls.addView(tvNextBtn, clp);
         card.addView(ctrls);
 
-        // Smooth drag anywhere across phone screen
+        // Smooth drag anywhere across phone screen, clamped to visible bounds
         card.setOnTouchListener(new View.OnTouchListener() {
             private int initialX, initialY;
             private float initialTouchX, initialTouchY;
@@ -175,6 +176,7 @@ public class FloatingLyricsService extends Service {
                     case MotionEvent.ACTION_MOVE:
                         params.x = initialX + (int) (ev.getRawX() - initialTouchX);
                         params.y = initialY + (int) (ev.getRawY() - initialTouchY);
+                        clampOverlayPosition();
                         try { wm.updateViewLayout(overlayView, params); } catch (Exception ignored) {}
                         return true;
                 }
@@ -207,14 +209,33 @@ public class FloatingLyricsService extends Service {
         return tv;
     }
 
+    private void clampOverlayPosition() {
+        if (params == null) return;
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        int maxX = Math.max(0, (screenW - params.width) / 2);
+        params.x = Math.max(-maxX, Math.min(maxX, params.x));
+        int overlayH = (overlayView != null && overlayView.getHeight() > 0) ? overlayView.getHeight() : 280;
+        params.y = Math.max(0, Math.min(Math.max(0, screenH - overlayH), params.y));
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (overlayView == null || params == null || wm == null) return;
+        params.width = Math.min((int) (getResources().getDisplayMetrics().widthPixels * 0.88f), 920);
+        clampOverlayPosition();
+        try { wm.updateViewLayout(overlayView, params); } catch (Exception ignored) {}
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && ACTION_HIDE.equals(intent.getAction())) {
+        if (intent == null || ACTION_HIDE.equals(intent.getAction())) {
             stopSelf();
             return START_NOT_STICKY;
         }
         ensureOverlay();
-        if (intent != null && overlayView != null) {
+        if (overlayView != null) {
             String title = intent.getStringExtra(EXTRA_TITLE);
             String artist = intent.getStringExtra(EXTRA_ARTIST);
             String cur = intent.getStringExtra(EXTRA_CUR);
@@ -223,11 +244,11 @@ public class FloatingLyricsService extends Service {
             if (tvTitle != null && title != null && !title.isEmpty()) {
                 tvTitle.setText(title + (artist != null && !artist.isEmpty() ? " · " + artist : ""));
             }
-            if (tvCur != null && cur != null && !cur.isEmpty()) tvCur.setText(cur);
-            if (tvNext != null && next != null) tvNext.setText(next);
+            if (tvCur != null && cur != null && !cur.trim().isEmpty()) tvCur.setText(cur);
+            if (tvNext != null) tvNext.setText(next == null ? "" : next);
             if (tvPlay != null) tvPlay.setText(playing ? "❚❚" : "▶");
         }
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
     @Override
