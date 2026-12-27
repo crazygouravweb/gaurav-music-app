@@ -72,6 +72,9 @@ public class MainActivity extends Activity {
     private boolean firstPageLoaded = false;
 
     public static void dispatchMediaCommand(String cmd) {
+        if (!"prev".equals(cmd) && !"next".equals(cmd) && !"toggle".equals(cmd) && !"stop".equals(cmd)) {
+            return;
+        }
         MainActivity act = instanceRef.get();
         if (act == null || act.webView == null) return;
         act.runOnUiThread(() -> {
@@ -158,11 +161,22 @@ public class MainActivity extends Activity {
         handleNotifIntent(intent);
     }
 
+    private volatile String currentMainHost = "";
+
+    private boolean isTrustedHost(String host) {
+        return APP_HOST.equalsIgnoreCase(host == null ? "" : host);
+    }
+
     private void handleNotifIntent(Intent intent) {
         if (intent == null) return;
         String q = intent.getStringExtra("notif_song_query");
         if (q != null && !q.trim().isEmpty() && webView != null) {
-            String safe = q.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
+            String safe = q.replace("\\", "\\\\")
+                    .replace("'", "\\'")
+                    .replace("\n", " ")
+                    .replace("\r", " ")
+                    .replace("\u2028", " ")
+                    .replace("\u2029", " ");
             webView.postDelayed(() -> webView.evaluateJavascript(
                     "if(window.__gmOpenQuery)window.__gmOpenQuery('" + safe + "');", null
             ), 800);
@@ -294,18 +308,24 @@ public class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
+                Uri parsed = url == null ? null : Uri.parse(url);
+                currentMainHost = parsed == null || parsed.getHost() == null ? "" : parsed.getHost();
                 offlineOverlay.setVisibility(View.GONE);
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                Uri parsed = url == null ? null : Uri.parse(url);
+                currentMainHost = parsed == null || parsed.getHost() == null ? "" : parsed.getHost();
                 CookieManager.getInstance().flush();
-                // Extra guarantee: enforce app-mode class on documentElement even if cached
-                view.evaluateJavascript(
-                        "document.documentElement.classList.add('is-android-app');if(window.__applyAppMode)window.__applyAppMode();",
-                        null
-                );
+                // Extra guarantee: enforce app-mode class on trusted APP_HOST only
+                if (isTrustedHost(currentMainHost)) {
+                    view.evaluateJavascript(
+                            "document.documentElement.classList.add('is-android-app');if(window.__applyAppMode)window.__applyAppMode();",
+                            null
+                    );
+                }
                 if (!firstPageLoaded) {
                     firstPageLoaded = true;
                     splashOverlay.animate().alpha(0f).scaleX(1.06f).scaleY(1.06f).setDuration(380).setInterpolator(new DecelerateInterpolator()).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
@@ -436,6 +456,12 @@ public class MainActivity extends Activity {
     }
 
     private void openExternalUrl(Uri uri) {
+        if (uri == null) return;
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        if (!"https".equals(scheme) && !"http".equals(scheme) && !"tg".equals(scheme)
+                && !"mailto".equals(scheme) && !"tel".equals(scheme)) {
+            return;
+        }
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -670,6 +696,7 @@ public class MainActivity extends Activity {
         // ---- Permanent Native Auth Storage (survives swiping app from Recents!) ----
         @JavascriptInterface
         public void saveAuth(String token, String userJson) {
+            if (!isTrustedHost(currentMainHost)) return;
             getSharedPreferences("gourav_music_prefs", MODE_PRIVATE).edit()
                     .putString("auth_token", token == null ? "" : token)
                     .putString("auth_user", userJson == null ? "" : userJson)
@@ -678,16 +705,19 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAuthToken() {
+            if (!isTrustedHost(currentMainHost)) return "";
             return getSharedPreferences("gourav_music_prefs", MODE_PRIVATE).getString("auth_token", "");
         }
 
         @JavascriptInterface
         public String getAuthUser() {
+            if (!isTrustedHost(currentMainHost)) return "";
             return getSharedPreferences("gourav_music_prefs", MODE_PRIVATE).getString("auth_user", "");
         }
 
         @JavascriptInterface
         public void clearAuth() {
+            if (!isTrustedHost(currentMainHost)) return;
             getSharedPreferences("gourav_music_prefs", MODE_PRIVATE).edit()
                     .remove("auth_token")
                     .remove("auth_user")
@@ -848,6 +878,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getDeviceId() {
+            if (!isTrustedHost(currentMainHost)) return "";
             return computeDeviceId();
         }
 
