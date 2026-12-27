@@ -84,7 +84,7 @@
 | :--- | :--- |
 | **File** | [`GouravMusic.apk`](GouravMusic.apk) |
 | **Version** | `v12.0.0` (`versionCode=12`) |
-| **Size** | `440 KB` (`449,239` bytes) |
+| **Size** | `449 KB` (`449,239` bytes) |
 | **SHA-256** | `a45f332bd14c134f99c319f7c12607b8b5dc24684e13f139ff2f05945e6f003f` |
 | **Min Android** | Android 7.0 (API 24) · Target SDK 35 (Android 15) |
 | **Direct Download** | [Download GouravMusic.apk](https://gourav-music.crazygouravdata.workers.dev/download/GouravMusic.apk) |
@@ -115,7 +115,7 @@ flowchart LR
 ## 📁 Repository Structure
 
 ```text
-gaurav-music-app/
+gourav-music-app/
 ├── GouravMusic.apk                 # Latest signed Android APK (v12.0.0)
 ├── android/                        # Open-source Android app source (no signing keys)
 │   ├── AndroidManifest.xml
@@ -156,7 +156,7 @@ gaurav-music-app/
 - **Owner:** Gourav (`@crazygouravweb`)
 - **Telegram:** [**@zeviarosev**](https://t.me/zeviarosev) *(updates, community, feedback & support)*
 - **Live Website:** [gourav-music.crazygouravdata.workers.dev](https://gourav-music.crazygouravdata.workers.dev)
-- **GitHub:** [github.com/crazygouravweb/gaurav-music-app](https://github.com/crazygouravweb/gaurav-music-app)
+- **GitHub:** [github.com/crazygouravweb/gourav-music-app](https://github.com/crazygouravweb/gourav-music-app)
 
 <div align="center">
 
