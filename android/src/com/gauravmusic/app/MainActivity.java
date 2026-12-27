@@ -60,6 +60,23 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingMicRequest = null;
 
     private static WeakReference<MainActivity> instanceRef = new WeakReference<>(null);
+    private final Object audioFxLock = new Object();
+    private Equalizer eqInstance = null;
+    private BassBoost bassInstance = null;
+    private volatile String lastEqStatus = "Initializing DSP…";
+
+    private void releaseAudioFx() {
+        synchronized (audioFxLock) {
+            if (eqInstance != null) {
+                try { eqInstance.release(); } catch (Exception ignored) {}
+                eqInstance = null;
+            }
+            if (bassInstance != null) {
+                try { bassInstance.release(); } catch (Exception ignored) {}
+                bassInstance = null;
+            }
+        }
+    }
 
     private FrameLayout rootLayout;
     private BackgroundWebView webView;
@@ -555,6 +572,7 @@ public class MainActivity extends Activity {
         if (!webView.isKeepPlaybackAlive()) {
             stopService(new Intent(this, MusicService.class));
         }
+        releaseAudioFx();
         if (instanceRef.get() == this) {
             instanceRef.clear();
         }
@@ -767,10 +785,6 @@ public class MainActivity extends Activity {
             return FloatingLyricsService.isRunning();
         }
 
-        private Equalizer eqInstance = null;
-        private BassBoost bassInstance = null;
-        private String lastEqStatus = "Initializing DSP…";
-
         @JavascriptInterface
         public String getEqualizerStatus() {
             return lastEqStatus;
@@ -780,49 +794,57 @@ public class MainActivity extends Activity {
         public boolean setEqualizer(String gainsJson) {
             boolean eqOk = false;
             boolean bassOk = false;
-            try {
-                JSONArray arr = new JSONArray(gainsJson);
+            synchronized (audioFxLock) {
                 try {
-                    if (eqInstance == null) {
-                        eqInstance = new Equalizer(1000, 0);
+                    JSONArray arr = new JSONArray(gainsJson);
+                    try {
+                        if (eqInstance == null) {
+                            eqInstance = new Equalizer(1000, 0);
+                        }
+                        short bands = eqInstance.getNumberOfBands();
+                        short[] range = eqInstance.getBandLevelRange();
+                        short minLvl = range[0];
+                        short maxLvl = range[1];
+                        for (short b = 0; b < bands; b++) {
+                            int idx = Math.min(arr.length() - 1, (int) Math.floor((b * (double) arr.length()) / Math.max(1, bands)));
+                            double db = arr.optDouble(idx, 0.0);
+                            double clamped = Math.max(-12.0, Math.min(12.0, db));
+                            int mb = (int) Math.round(clamped * 100.0);
+                            mb = Math.max(minLvl, Math.min(maxLvl, mb));
+                            eqInstance.setBandLevel(b, (short) mb);
+                        }
+                        eqInstance.setEnabled(true);
+                        eqOk = true;
+                    } catch (Exception ignored) {
+                        if (eqInstance != null) {
+                            try { eqInstance.release(); } catch (Exception ignored2) {}
+                        }
+                        eqInstance = null;
                     }
-                    short bands = eqInstance.getNumberOfBands();
-                    short[] range = eqInstance.getBandLevelRange();
-                    short minLvl = range[0];
-                    short maxLvl = range[1];
-                    for (short b = 0; b < bands; b++) {
-                        int idx = Math.min(arr.length() - 1, (int) Math.floor((b * (double) arr.length()) / Math.max(1, bands)));
-                        double db = arr.optDouble(idx, 0.0);
-                        double clamped = Math.max(-12.0, Math.min(12.0, db));
-                        int mb = (int) Math.round(clamped * 100.0);
-                        mb = Math.max(minLvl, Math.min(maxLvl, mb));
-                        eqInstance.setBandLevel(b, (short) mb);
+                    try {
+                        if (bassInstance == null) {
+                            bassInstance = new BassBoost(1000, 0);
+                        }
+                        double subDb = arr.optDouble(0, 0.0);
+                        short strength = (short) Math.max(0, Math.min(1000, Math.round((subDb / 12.0) * 1000.0)));
+                        bassInstance.setStrength(strength);
+                        bassInstance.setEnabled(strength > 0);
+                        bassOk = true;
+                    } catch (Exception ignored) {
+                        if (bassInstance != null) {
+                            try { bassInstance.release(); } catch (Exception ignored2) {}
+                        }
+                        bassInstance = null;
                     }
-                    eqInstance.setEnabled(true);
-                    eqOk = true;
-                } catch (Exception ignored) {
-                    eqInstance = null;
+                    if (eqOk && bassOk) lastEqStatus = "Android Hardware EQ + BassBoost Active";
+                    else if (eqOk) lastEqStatus = "Android Hardware EQ Active";
+                    else if (bassOk) lastEqStatus = "Android BassBoost Active";
+                    else lastEqStatus = "Device ROM restricts global EQ (use Tone Demo / Direct Stream)";
+                    return eqOk || bassOk;
+                } catch (Exception e) {
+                    lastEqStatus = "EQ unavailable on this device";
+                    return false;
                 }
-                try {
-                    if (bassInstance == null) {
-                        bassInstance = new BassBoost(1000, 0);
-                    }
-                    double subDb = arr.optDouble(0, 0.0);
-                    short strength = (short) Math.max(0, Math.min(1000, Math.round(((subDb + 0.0) / 12.0) * 1000.0)));
-                    bassInstance.setStrength(strength);
-                    bassInstance.setEnabled(strength > 0);
-                    bassOk = true;
-                } catch (Exception ignored) {
-                    bassInstance = null;
-                }
-                if (eqOk && bassOk) lastEqStatus = "Android Hardware EQ + BassBoost Active";
-                else if (eqOk) lastEqStatus = "Android Hardware EQ Active";
-                else if (bassOk) lastEqStatus = "Android BassBoost Active";
-                else lastEqStatus = "Device ROM restricts global EQ (use Tone Demo / Direct Stream)";
-                return eqOk || bassOk;
-            } catch (Exception e) {
-                lastEqStatus = "EQ unavailable on this device";
-                return false;
             }
         }
 
