@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -25,7 +24,10 @@ import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.view.animation.DecelerateInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -68,8 +70,8 @@ public class MainActivity extends Activity {
     private View customVideoView;
     private WebChromeClient.CustomViewCallback customViewCallback;
     private ValueCallback<Uri[]> filePathCallback;
-    private long lastBackPress = 0L;
     private boolean firstPageLoaded = false;
+    private OnBackInvokedCallback backInvokedCallback;
 
     public static void dispatchMediaCommand(String cmd) {
         MainActivity act = instanceRef.get();
@@ -117,6 +119,14 @@ public class MainActivity extends Activity {
 
         rootLayout = new FrameLayout(this);
         rootLayout.setBackgroundColor(Color.parseColor("#060505"));
+        // Apply system bar & IME insets for Android 15 edge-to-edge enforcement
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            rootLayout.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets sysBars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                v.setPadding(sysBars.left, sysBars.top, sysBars.right, sysBars.bottom);
+                return insets;
+            });
+        }
 
         webView = new BackgroundWebView(this);
         webView.setBackgroundColor(Color.parseColor("#060505"));
@@ -140,6 +150,15 @@ public class MainActivity extends Activity {
         ));
 
         setContentView(rootLayout);
+
+        // Register predictive back callback on Android 13+ (API 33+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            backInvokedCallback = this::handleBackNavigation;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    backInvokedCallback
+            );
+        }
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
@@ -492,8 +511,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override
-    public void onBackPressed() {
+    private void handleBackNavigation() {
         if (customVideoView != null) {
             webView.getWebChromeClient().onHideCustomView();
             return;
@@ -521,6 +539,12 @@ public class MainActivity extends Activity {
             moveTaskToBack(true);
         } catch (Exception ignored) {
         }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBackNavigation();
     }
 
     @Override
